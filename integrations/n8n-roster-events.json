@@ -1,0 +1,10 @@
+{
+  "name":"RosterIQ — Validation and Publication Alerts",
+  "nodes":[
+    {"parameters":{"httpMethod":"POST","path":"rosteriq-validated","responseMode":"responseNode","options":{}},"id":"f7770a1e-a9b1-47aa-8cbc-83fa31d1e101","name":"Roster event","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"webhookId":"b8f9ca9c-a607-4e1e-a22c-41d1dc24c711"},
+    {"parameters":{"jsCode":"const e=$input.first().json.body; if(!e||!['roster.validated','roster.published'].includes(e.event)||!e.coverage||!Number.isInteger(e.mandatoryConflicts)) throw new Error('Invalid RosterIQ event'); return [{json:{month:e.month, event:e.event, status:e.published && e.mandatoryConflicts===0?'READY':e.mandatoryConflicts>0?'REVIEW_REQUIRED':'VALIDATED', coverage:e.coverage.percent, required:e.coverage.required, filled:e.coverage.filled, gaps:e.mandatoryConflicts, summary:e.month+': '+e.coverage.filled+' / '+e.coverage.required+' positions filled; '+e.mandatoryConflicts+' mandatory conflicts', conflicts:e.conflicts}}];"},"id":"f7770a1e-a9b1-47aa-8cbc-83fa31d1e102","name":"Validate and summarize","type":"n8n-nodes-base.code","typeVersion":2,"position":[260,0]},
+    {"parameters":{"respondWith":"json","responseBody":"={{ $json }}","options":{}},"id":"f7770a1e-a9b1-47aa-8cbc-83fa31d1e103","name":"Return status","type":"n8n-nodes-base.respondToWebhook","typeVersion":1.4,"position":[520,0]}
+  ],
+  "connections":{"Roster event":{"main":[[{"node":"Validate and summarize","type":"main","index":0}]]},"Validate and summarize":{"main":[[{"node":"Return status","type":"main","index":0}]]}},
+  "active":false,"settings":{"executionOrder":"v1"},"pinData":{}
+}
